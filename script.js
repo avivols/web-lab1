@@ -1,8 +1,6 @@
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 
-// console.log('canvas loaded', canvas.width, canvas.height);
-
 const scale = 40;
 
 let results = [];
@@ -49,6 +47,16 @@ function drawArea(R){
     ctx.lineTo(0, canvas.height/2/scale -10/scale);
     ctx.stroke();
 
+    drawTickY(R);
+    drawTickY(R/2);
+    drawTickY(-R);
+    drawTickY(-R/2);
+
+    drawTickX(R);
+    drawTickX(R/2);
+    drawTickX(-R);
+    drawTickX(-R/2);
+
     function drawArrow(fromX, fromY, toX, toY) {
         const size = 8;
         const angle = Math.atan2(toY - fromY, toX - fromX);
@@ -60,6 +68,44 @@ function drawArea(R){
         ctx.closePath();
         ctx.fill();
     }
+
+    function drawTickX(x) {
+        ctx.lineWidth = 1/scale;
+        const tickSize = 5/scale;
+        ctx.beginPath();
+        ctx.moveTo(x, -tickSize);
+        ctx.lineTo(x, tickSize);
+        ctx.stroke();
+    }
+
+    function drawTickY(y) {
+        ctx.lineWidth = 1/scale;
+        const tickSize = 5/scale;
+        ctx.beginPath();
+        ctx.moveTo(-tickSize, y);
+        ctx.lineTo(tickSize, y);
+        ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.scale(1, -1);
+    const fontSize = 17/scale;
+    ctx.font = fontSize + 'px serif';
+    ctx.fillStyle = 'black';
+
+    // по Y
+    ctx.fillText('R', 0.5, -R + 0.1);
+    ctx.fillText('R/2', 0.5, -R/2 + 0.1);
+    ctx.fillText('-R/2', 0.5, R/2 + 0.1);
+    ctx.fillText('-R', 0.5, R + 0.1);
+
+    // по X
+    ctx.fillText('R', R - 0.1, -0.25);
+    ctx.fillText('R/2', R/2 - 0.25, -0.25);
+    ctx.fillText('-R/2', -R/2 - 0.25, -0.25);
+    ctx.fillText('-R', -R - 0.25, -0.25);
+
+    ctx.restore();
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 
@@ -123,6 +169,20 @@ const yMax = 5;
 const rMin = 2;
 const rMax = 5;
 
+function toScaledBigInt(str, scale = 40) {
+    let s = str.trim();
+    let sign = 1n;
+    if (s.startsWith('-')){
+        sign = -1n;
+        s = s.slice(1);
+    }
+
+    let [initPart, fracPart = ''] = s.split('.');
+    fracPart = (fracPart + '0'.repeat(scale)).slice(0, scale);
+
+    return sign * BigInt(initPart + fracPart);
+}
+
 
 const form = document.getElementById('pointForm');
 form.addEventListener('submit', (event) => {
@@ -135,27 +195,29 @@ form.addEventListener('submit', (event) => {
     const rValid = isInRange(r, rMin, rMax);
 
     if (!selectedX || !yValid || !rValid){
-        alert('Проверьте введенные кооординаты: X, Y [-5..5], R[2..5]');
+        errorMessage.textContent = 'Проверьте введенные координаты: X, Y [-5..5], R[2..5]';
         return;
     }
 
-    //console.log('Values are valid.', 'X:', selectedX, 'Y:', y, 'R:', r);
+    errorMessage.textContent = '';
 
     const xVal = Number(selectedX);
     const yVal = Number(y);
     const rVal = Number(r);
 
-    const hit = isInArea(xVal, yVal, rVal);
+    const xScaled = toScaledBigInt(selectedX);
+    const yScaled = toScaledBigInt(y);
+    const rScaled = toScaledBigInt(r);
 
-    //console.log('Point:', xVal, yVal, rVal, '- hit:', hit);
+    const hit = isInArea(xScaled, yScaled, rScaled);
 
     drawArea(rVal);
     drawPoint(xVal, yVal);
 
     const record = {
         x: xVal,
-        y: yVal,
-        r: rVal,
+        y: y,
+        r: r,
         hit: hit,
         date: new Date().toISOString()
     };
@@ -168,16 +230,16 @@ form.addEventListener('submit', (event) => {
 
 
 // functions for checking the hit
-function isInRectangle(x, y, R) {
-    return x>= 0 && x<= R/2 && y>=0 && y<=R;
+function isInRectangle(xS, yS, RS) {
+    return xS>= 0n && (2n * xS)<= RS && yS>=0n && yS<=RS;
 }
 
-function isInSector(x, y, R){
-    return x<=0 && y<=0 && (x**2 + y**2) <= R**2;
+function isInSector(xS, yS, RS){
+    return xS<=0n && yS<=0n && (xS**2n + yS**2n) <= RS**2n;
 }
 
-function isInTriangle(x, y, R){
-    return x>=0 && y<=0 && y>=x/2 - R/2;
+function isInTriangle(xS, yS, RS){
+    return xS>=0n && yS<=0n && yS * 2n>=2n * xS - RS;
 }
 
 function isInArea(x, y, R){

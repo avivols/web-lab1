@@ -36,7 +36,7 @@
 
 table {
     border-collapse: collapse;
-    width: 500px;
+    width: 100%
 }
 
 thead {
@@ -81,4 +81,9 @@ body {
     display: flex;
     gap: 20px;
     align-items: flex-start;
+}
+
+#errorMessage {
+    color: #A11200;
+    font-size: 20px;
 }
