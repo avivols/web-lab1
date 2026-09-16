@@ -17,7 +17,6 @@
     margin: 1%;
     cursor: pointer;
 }
-
 #xButtons button.active {
     background-color: #5F8ACE;
     color: white;
@@ -29,7 +28,6 @@
     margin-top: 2%;
     cursor: pointer;
 }
-
 #pointForm {
     width: 500px;
 }
@@ -38,17 +36,14 @@ table {
     border-collapse: collapse;
     width: 100%
 }
-
 thead {
     background-color: #dbdbdb;
 }
-
 th, td {
     border: 1px solid black;
     padding: 1%;
     text-align: left;
 }
-
 td.hit::after{
     content: " :)" ;
     color: green;
@@ -84,6 +79,6 @@ body {
 }
 
 #errorMessage {
-    color: #A11200;
+    color: red;
     font-size: 20px;
 }
