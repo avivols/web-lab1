@@ -93,17 +93,18 @@ function drawArea(R){
     ctx.font = fontSize + 'px serif';
     ctx.fillStyle = 'black';
 
+    // TEXT R, R/2, -R, -R/2
     // по Y
-    ctx.fillText('R', 0.5, -R + 0.1);
-    ctx.fillText('R/2', 0.5, -R/2 + 0.1);
-    ctx.fillText('-R/2', 0.5, R/2 + 0.1);
-    ctx.fillText('-R', 0.5, R + 0.1);
+    ctx.fillText('R', 0.5, -R);
+    ctx.fillText('R/2', 0.5, -R/2);
+    ctx.fillText('-R/2', 0.5, R/2);
+    ctx.fillText('-R', 0.5, R);
 
     // по X
-    ctx.fillText('R', R - 0.1, -0.25);
-    ctx.fillText('R/2', R/2 - 0.25, -0.25);
-    ctx.fillText('-R/2', -R/2 - 0.25, -0.25);
-    ctx.fillText('-R', -R - 0.25, -0.25);
+    ctx.fillText('R', R - 0.1, -0.5);
+    ctx.fillText('R/2', R/2 - 0.25, -0.5);
+    ctx.fillText('-R/2', -R/2 - 0.25, -0.5);
+    ctx.fillText('-R', -R - 0.25, -0.5);
 
     ctx.restore();
 
